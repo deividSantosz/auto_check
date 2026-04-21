@@ -14,12 +14,14 @@ Diferente de sites de anúncios comuns, o AutoCheck foca no **conhecimento técn
 ## 🛠️ Stack de desenvolvimento
 
 ### **Frontend**
+* **Typescript**
 * **Next.js 15**
 * **Tailwind CSS** 
 * **TypeScript**
 * **Axios** 
 
 ### **Backend**
+* **Python** 
 * **FastAPI** 
 * **SQLModel** 
 * **PostgreSQL** 
@@ -33,19 +35,15 @@ Diferente de sites de anúncios comuns, o AutoCheck foca no **conhecimento técn
 * ✅ **Ficha Técnica:** Detalhes de motor, câmbio e consumo.
 * ✅ **Badges Inteligentes:** Identificação visual de carros "Econômicos", "Premium" ou "Custo-benefício".
 * ✅ **Análise Especialista:** Pontos positivos, negativos e problemas crônicos detalhados.
+* ✅ **Filtragem avançada:** Permitir ao usuário filtrar por veiculos premium, picapes, SUV, hatch, sedan, economicos.
+* ✅ **Comparação entre os modelos:** Permitir ao usuário comparar até 3 modelos de carros para que ele possa ver com mais facilidade as especificidades de cada um ao mesmo tempo.
 * 
 ## 🌐 Integrações & Dados Reais
 
 Um dos grandes diferenciais planejados para o **AutoCheck** é a automação da coleta de dados para garantir que as informações estejam sempre atualizadas:
 
 * **API da Tabela FIPE:** Integração para atualização automática de preços médios de mercado, permitindo que o usuário veja a desvalorização em tempo real.
-* **APIs de Especificações Técnicas:** Consumo de bases de dados externas para obter detalhes precisos de cavalaria, torque e dimensões sem erro humano.
 
-## 📋 Próximos Passos (Backlog)
-- [ ] Criar sistema de comparação lado a lado entre dois veículos.
-- [ ] Implementar filtros por faixa de preço e ano.
-- [ ] Adicionar galeria de fotos completa para cada modelo.
-- [ ] Criar área administrativa para cadastro de novos modelos.
 
 ---
 # Assim que finalizado, o projeto estará no ar para ser acessado de qualquer lugar e de forma gratuita!
