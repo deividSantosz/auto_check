@@ -21,7 +21,7 @@ export default function Footer() {
             <h4 className="font-bold text-gray-900 mb-6">Plataforma</h4>
             <ul className="space-y-4 text-sm text-gray-600">
               <li><Link href="/" className="hover:text-red-600 transition">Início</Link></li>
-              <li><Link href="#" className="hover:text-red-600 transition">Catálogo Completo</Link></li>
+              <li><Link href="/catalogo" className="hover:text-red-600 transition">Catálogo Completo</Link></li>
               <li><Link href="#" className="hover:text-red-600 transition">Comparador</Link></li>
               <li><Link href="#" className="hover:text-red-600 transition">Tabela FIPE</Link></li>
             </ul>

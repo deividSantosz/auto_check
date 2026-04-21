@@ -5,13 +5,19 @@ import api from './services/api';
 import type { Car } from './types/car';
 import Link from 'next/link';
 import Footer from './components/footer';
+import { useCompare } from './context/compare-context';
 
 export default function Home() {
   const [cars, setCars] = useState<Car[]>([]);
+  const { toggleCarSelection, isCarSelected } = useCompare();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedMarca, setSelectedMarca] = useState("");
   const [maxPrice, setMaxPrice] = useState(300000);
   const [selectedAno, setSelectedAno] = useState("");
+  const [selectedCambio, setSelectedCambio] = useState("");
+  const [selectedCategoria, setSelectedCategoria] = useState("");
+  const [onlyEconomico, setOnlyEconomico] = useState(false);
+  const [onlyPremium, setOnlyPremium] = useState(false);
 
   useEffect(() => {
     api.get('/cars')
@@ -26,12 +32,21 @@ export default function Home() {
     const matchesMarca = selectedMarca === "" || car.marca === selectedMarca;
     const matchesPrice = car.preco_fipe <= maxPrice;
     const matchesAno = selectedAno === "" || car.ano.toString() === selectedAno;
+    const matchesCategoria = selectedCategoria === "" || car.categoria === selectedCategoria;
+    
+    const matchesCambio = selectedCambio === "" || 
+      (selectedCambio === "auto" ? (car.cambio?.toLowerCase().includes('auto') || car.cambio?.toLowerCase().includes('cvt')) : 
+                                   !(car.cambio?.toLowerCase().includes('auto') || car.cambio?.toLowerCase().includes('cvt')));
 
-    return matchesSearch && matchesMarca && matchesPrice && matchesAno;
+    const matchesEconomico = !onlyEconomico || (car.consumo_estrada && car.consumo_estrada > 14);
+    const matchesPremium = !onlyPremium || car.preco_fipe > 100000;
+
+    return matchesSearch && matchesMarca && matchesPrice && matchesAno && matchesCambio && matchesEconomico && matchesPremium && matchesCategoria;
   });
 
   const marcasUnicas = Array.from(new Set(cars.map(c => c.marca))).sort();
   const anosUnicos = Array.from(new Set(cars.map(c => c.ano.toString()))).sort((a, b) => b.localeCompare(a));
+  const categoriasUnicas = Array.from(new Set(cars.map(c => c.categoria).filter(Boolean))).sort() as string[];
 
   const featuredCars = filteredCars.slice(0, 4);
 
@@ -100,6 +115,41 @@ export default function Home() {
               {anosUnicos.map(a => <option key={a} value={a}>{a}</option>)}
             </select>
 
+            {/* Filtro Categoria */}
+            <select 
+              className="bg-white border border-gray-200 rounded-lg px-4 py-2 text-sm text-gray-600 shadow-sm outline-none focus:ring-2 focus:ring-red-500 transition"
+              value={selectedCategoria}
+              onChange={(e) => setSelectedCategoria(e.target.value)}
+            >
+              <option value="">Todas as Categorias</option>
+              {categoriasUnicas.map(c => <option key={c} value={c}>{c}</option>)}
+            </select>
+
+            {/* Filtro Câmbio */}
+            <select 
+              className="bg-white border border-gray-200 rounded-lg px-4 py-2 text-sm text-gray-600 shadow-sm outline-none focus:ring-2 focus:ring-red-500 transition"
+              value={selectedCambio}
+              onChange={(e) => setSelectedCambio(e.target.value)}
+            >
+              <option value="">Todos os Câmbios</option>
+              <option value="auto">🕹️ Automático/CVT</option>
+              <option value="manual">Manual</option>
+            </select>
+
+            <button 
+                onClick={() => setOnlyEconomico(!onlyEconomico)}
+                className={`px-4 py-2 rounded-lg text-sm font-bold transition ${onlyEconomico ? 'bg-green-600 text-white shadow-md' : 'bg-white text-gray-600 border border-gray-200 hover:bg-green-50'}`}
+            >
+                🍃 Econômicos
+            </button>
+
+            <button 
+                onClick={() => setOnlyPremium(!onlyPremium)}
+                className={`px-4 py-2 rounded-lg text-sm font-bold transition ${onlyPremium ? 'bg-purple-600 text-white shadow-md' : 'bg-white text-gray-600 border border-gray-200 hover:bg-purple-50'}`}
+            >
+                💎 Premium
+            </button>
+
             {/* Filtro Preço */}
             <div className="bg-white border border-gray-200 rounded-lg px-4 py-1.5 flex items-center gap-3 shadow-sm">
               <span className="text-xs font-bold text-gray-400 uppercase">Preço até R$ {maxPrice.toLocaleString()}</span>
@@ -115,14 +165,38 @@ export default function Home() {
             </div>
             
             {/* Botão de Limpar */}
-            {(selectedMarca || selectedAno || maxPrice < 300000) && (
+            {(selectedMarca || selectedAno || selectedCambio || onlyEconomico || onlyPremium || maxPrice < 300000) && (
               <button 
-                onClick={() => { setSelectedMarca(""); setSelectedAno(""); setMaxPrice(300000); setSearchTerm(""); }}
+                onClick={() => { 
+                  setSelectedMarca(""); 
+                  setSelectedAno(""); 
+                  setSelectedCambio("");
+                  setOnlyEconomico(false);
+                  setOnlyPremium(false);
+                  setMaxPrice(300000); 
+                  setSearchTerm(""); 
+                }}
                 className="text-xs text-red-600 font-bold hover:underline"
               >
                 Limpar Filtros
               </button>
             )}
+          </div>
+
+          {/* Legenda de Critérios */}
+          <div className="mt-8 flex flex-wrap justify-center gap-6 text-[11px] text-gray-400 uppercase tracking-wider font-bold">
+            <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-green-500"></span>
+                <span>🍃 Econômico: +14km/l estrada</span>
+            </div>
+            <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-purple-500"></span>
+                <span>💎 Premium: FIPE &gt; R$ 100k</span>
+            </div>
+            <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-blue-500"></span>
+                <span>🔵 Custo-Benefício: FIPE &lt; R$ 100k</span>
+            </div>
           </div>
         </section>
 
@@ -144,15 +218,30 @@ export default function Home() {
                   
                   {/* Imagem do Carro */}
                   <div className="h-48 bg-gray-200 w-full relative overflow-hidden">
-                    {car.imagens_url ? (
+                    {car.imagem_url ? (
                       <img 
-                        src={car.imagens_url[0]} 
+                        src={car.imagem_url} 
                         alt={car.modelo} 
                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" 
                       />
                     ) : (
                       <div className="absolute inset-0 flex items-center justify-center text-gray-400 text-xs">Sem Foto</div>
                     )}
+
+                    {/* Botão Comparar */}
+                    <button
+                        onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            toggleCarSelection(car);
+                        }}
+                        className={`absolute top-3 right-3 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase transition-all shadow-md backdrop-blur-sm
+                            ${isCarSelected(car.id) 
+                                ? 'bg-red-600 text-white border border-red-500' 
+                                : 'bg-white/90 text-gray-900 border border-gray-100 hover:bg-red-600 hover:text-white'}`}
+                    >
+                        {isCarSelected(car.id) ? '✓ Selecionado' : '+ Comparar'}
+                    </button>
                   </div>
                   
                   {/* Informações do Carro */}
@@ -162,9 +251,9 @@ export default function Home() {
                     {/* --- SEÇÃO DE BADGES --- */}
                     <div className="flex flex-wrap gap-1.5 mb-3">
                       {car.preco_fipe > 100000 ? (
-                        <span className="bg-purple-50 text-purple-700 text-[9px] font-bold px-2 py-0.5 rounded border border-purple-100 uppercase">Premium</span>
+                        <span title="Veículo com valor FIPE acima de R$ 100.000" className="bg-purple-50 text-purple-700 text-[9px] font-bold px-2 py-0.5 rounded border border-purple-100 cursor-help uppercase">Premium</span>
                       ) : (
-                        <span className="bg-blue-50 text-blue-700 text-[9px] font-bold px-2 py-0.5 rounded border border-blue-100 uppercase">Custo-Benefício</span>
+                        <span title="Veículo com valor FIPE até R$ 100.000" className="bg-blue-50 text-blue-700 text-[9px] font-bold px-2 py-0.5 rounded border border-blue-100 cursor-help uppercase">Custo-Benefício</span>
                       )}
                       
                       {car.cambio && (
@@ -174,7 +263,11 @@ export default function Home() {
                       )}
 
                       {car.consumo_estrada && car.consumo_estrada > 14 && (
-                        <span className="bg-green-50 text-green-700 text-[9px] font-bold px-2 py-0.5 rounded border border-green-100 uppercase">🍃 Econômico</span>
+                        <span title="Consumo na estrada superior a 14 km/l (Gasolina)" className="bg-green-50 text-green-700 text-[9px] font-bold px-2 py-0.5 rounded border border-green-100 cursor-help uppercase">🍃 Econômico</span>
+                      )}
+
+                      {car.categoria && (
+                        <span className="bg-orange-50 text-orange-700 text-[9px] font-bold px-2 py-0.5 rounded border border-orange-100 uppercase">{car.categoria}</span>
                       )}
                     </div>
 
