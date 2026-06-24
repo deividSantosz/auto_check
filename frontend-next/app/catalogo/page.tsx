@@ -9,6 +9,7 @@ import { useCompare } from '../context/compare-context';
 
 export default function Catalogo() {
   const [cars, setCars] = useState<Car[]>([]);
+  const [loading, setLoading] = useState(true);
   const { toggleCarSelection, isCarSelected } = useCompare();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCambio, setSelectedCambio] = useState("");
@@ -19,7 +20,8 @@ export default function Catalogo() {
   useEffect(() => {
     api.get('/cars')
       .then(res => setCars(res.data))
-      .catch(err => console.error(err));
+      .catch(err => console.error(err))
+      .finally(() => setLoading(false));
   }, []);
 
   const filteredCars = cars.filter(car => {
@@ -128,6 +130,22 @@ export default function Catalogo() {
             </div>
         </div>
 
+        {loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[1,2,3,4,5,6,7,8].map(i => (
+              <div key={i} className="bg-white rounded-2xl overflow-hidden border border-gray-100 animate-pulse">
+                <div className="h-40 bg-gray-200" />
+                <div className="p-5 space-y-3">
+                  <div className="h-3 bg-gray-200 rounded w-1/4" />
+                  <div className="h-4 bg-gray-200 rounded w-3/4" />
+                  <div className="h-6 bg-gray-200 rounded w-1/2" />
+                  <div className="h-3 bg-gray-200 rounded w-full" />
+                  <div className="h-3 bg-gray-200 rounded w-full" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (<>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {filteredCars.map(car => (
             <Link href={`/car/${car.id}`} key={car.id} className="group">
@@ -198,11 +216,12 @@ export default function Catalogo() {
           ))}
         </div>
 
-        {filteredCars.length === 0 && (
+        {filteredCars.length === 0 && !loading && (
           <div className="text-center py-20 bg-white rounded-3xl border-2 border-dashed border-gray-100 italic text-gray-400">
             Nenhum carro encontrado para sua busca.
           </div>
         )}
+        </>)}
       </main>
 
       <Footer />

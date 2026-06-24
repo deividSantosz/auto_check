@@ -24,7 +24,20 @@ export default function CarDetail() {
     }
   }, [id]);
 
-  if (!car) return <div className="min-h-screen flex items-center justify-center bg-[#f8f6f3]">Carregando...</div>;
+  if (!car) return (
+    <div className="min-h-screen bg-[#f8f6f3] flex items-center justify-center">
+      <div className="animate-pulse space-y-6 w-full max-w-4xl px-10">
+        <div className="h-6 bg-gray-200 rounded w-1/4" />
+        <div className="h-10 bg-gray-200 rounded w-1/2" />
+        <div className="h-72 bg-gray-200 rounded-xl" />
+        <div className="grid grid-cols-3 gap-4">
+          <div className="h-20 bg-gray-200 rounded" />
+          <div className="h-20 bg-gray-200 rounded" />
+          <div className="h-20 bg-gray-200 rounded" />
+        </div>
+      </div>
+    </div>
+  );
 
   const tabs = ['Motor', 'Consumo', 'Análise'];
 

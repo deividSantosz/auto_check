@@ -1,0 +1,9 @@
+.git
+**/__pycache__
+**/.venv
+**/node_modules
+**/.next
+*.md
+backend/database.db
+frontend-next/.gitignore
+frontend-next/.gitignore.txt

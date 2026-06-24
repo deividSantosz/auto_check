@@ -9,6 +9,7 @@ import { useCompare } from './context/compare-context';
 
 export default function Home() {
   const [cars, setCars] = useState<Car[]>([]);
+  const [loading, setLoading] = useState(true);
   const { toggleCarSelection, isCarSelected } = useCompare();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedMarca, setSelectedMarca] = useState("");
@@ -22,7 +23,8 @@ export default function Home() {
   useEffect(() => {
     api.get('/cars')
       .then(res => setCars(res.data))
-      .catch(err => console.error(err));
+      .catch(err => console.error(err))
+      .finally(() => setLoading(false));
   }, []);
   const filteredCars = cars.filter(car => {
     const matchesSearch = 
@@ -211,6 +213,22 @@ export default function Home() {
             </Link>
           </div>
 
+          {loading ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {[1,2,3,4].map(i => (
+                <div key={i} className="bg-white rounded-2xl overflow-hidden border border-gray-100 animate-pulse">
+                  <div className="h-48 bg-gray-200" />
+                  <div className="p-5 space-y-3">
+                    <div className="h-3 bg-gray-200 rounded w-1/4" />
+                    <div className="h-4 bg-gray-200 rounded w-3/4" />
+                    <div className="h-6 bg-gray-200 rounded w-1/2" />
+                    <div className="h-3 bg-gray-200 rounded w-full" />
+                    <div className="h-3 bg-gray-200 rounded w-full" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (<>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {featuredCars.map(car => (
               <Link href={`/car/${car.id}`} key={car.id} className="group">
@@ -295,11 +313,12 @@ export default function Home() {
             ))}
           </div>
 
-          {featuredCars.length === 0 && (
+            {featuredCars.length === 0 && !loading && (
             <div className="text-center py-20 text-gray-500 bg-white rounded-3xl border-2 border-dashed border-gray-100">
               Nenhum veículo encontrado para os filtros selecionados.
             </div>
           )}
+          </>)}
         </section>
       </main>
 
